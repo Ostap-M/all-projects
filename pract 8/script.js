@@ -2,52 +2,50 @@ const sourceText = document.querySelector("#source-text");
 const convertButton = document.querySelector("#go");
 const resultText = document.querySelector("#result-text");
 
-function makeLetter(letter) {
-  const image = document.createElement("img");
-  const isUppercase = letter !== letter.toLowerCase();
-  const fileName = isUppercase
-    ? `${letter.toUpperCase()}.png`
-    : `small_${letter.toLowerCase()}.png`;
+function makeText(character, className) {
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = character;
+  return span;
+}
 
-  image.className = "cutout-letter";
-  image.src = `./images/${fileName}`;
+function addLetter(letter) {
+  const image = document.createElement("img");
+  let fileName = letter + ".png";
+
+  if (letter === letter.toLowerCase()) {
+    fileName = "small_" + fileName;
+  }
+
+  const angle = Math.round(Math.random() * 14 - 7);
+  image.src = "images/" + fileName;
   image.alt = letter;
+  image.className = "cutout-letter";
   image.draggable = false;
-  image.style.transform = `rotate(${Math.round(Math.random() * 14 - 7)}deg)`;
-  image.addEventListener("error", () => {
-    const fallback = document.createElement("span");
-    fallback.className = "literal-character";
-    fallback.textContent = letter;
-    image.replaceWith(fallback);
-  }, { once: true });
-  return image;
+  image.style.transform = "rotate(" + angle + "deg)";
+  image.addEventListener("error", function () {
+    image.replaceWith(makeText(letter, "literal-character"));
+  });
+  resultText.append(image);
 }
 
 function convertText() {
-  const text = sourceText.value;
-  const fragment = document.createDocumentFragment();
+  resultText.textContent = "";
 
-  for (const character of text) {
-    if (/\s/.test(character)) {
-      const space = document.createElement("span");
-      space.className = "word-space";
-      space.setAttribute("aria-hidden", "true");
-      fragment.append(space);
-    } else if (/^[a-z]$/i.test(character)) {
-      fragment.append(makeLetter(character));
+  for (const character of sourceText.value) {
+    if (character.trim() === "") {
+      resultText.append(makeText("", "word-space"));
+    } else if ((character >= "A" && character <= "Z") || (character >= "a" && character <= "z")) {
+      addLetter(character);
     } else {
-      const literal = document.createElement("span");
-      literal.className = "literal-character";
-      literal.textContent = character;
-      fragment.append(literal);
+      resultText.append(makeText(character, "literal-character"));
     }
   }
-
-  resultText.replaceChildren(fragment);
 }
 
 convertButton.addEventListener("click", convertText);
-sourceText.addEventListener("keydown", (event) => {
+
+sourceText.addEventListener("keydown", function (event) {
   if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
     convertText();
   }

@@ -1,16 +1,151 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#6d9295" />
-    <title>Book Store — Books for thoughtful living</title>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="./app.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner page-width">
+      <a class="brand" href="#home">
+        <img src="assets/logo.png" alt="Book Store">
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#home">HOME</a>
+        <a href="#about">ABOUT</a>
+        <a href="#contact">CONTACT</a>
+        <a href="#collection">PAGE 1</a>
+        <a href="#featured">PAGE 2</a>
+        <a href="#collection">STORE</a>
+      </nav>
+      <a class="cart" href="#collection" aria-label="Shopping cart">
+        <span class="cart-icon" aria-hidden="true">🛒</span>
+        <span class="cart-count" id="cart-count" aria-live="polite">0</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero page-width" id="home">
+      <div class="hero-copy">
+        <p class="hero-kicker">Over 4000 Amazon Reviews</p>
+        <h1>Best<br>selling<br>book</h1>
+        <p class="hero-description">Our bookstore is a welcoming place for readers, writers, and curious minds.</p>
+        <a class="button button--hero" href="#collection">VIEW MORE</a>
+      </div>
+      <div class="hero-image">
+        <img src="assets/two-new-books-wrappers-4.jpg" alt="Two copies of Everything Inside You by Virginia Burton">
+      </div>
+    </section>
+
+    <section class="collection-section" id="collection">
+      <div class="page-width">
+        <div class="section-heading">
+          <p>Book Collection</p>
+          <h2>My Books</h2>
+        </div>
+        <div class="book-grid">
+          <article class="book-card">
+            <img class="book-cover" src="assets/book-1.png" alt="Quiet Bloom" loading="lazy">
+            <h3>Quiet Bloom</h3>
+            <p class="book-price"><s>$50.00</s> <strong>$24.00</strong></p>
+            <button class="button button--cart" type="button">ADD TO CART</button>
+          </article>
+
+          <article class="book-card">
+            <img class="book-cover" src="assets/book-2.png" alt="Sea of Light" loading="lazy">
+            <h3>Sea of Light</h3>
+            <p class="book-price"><s>$20.00</s> <strong>$17.00</strong></p>
+            <button class="button button--cart" type="button">ADD TO CART</button>
+          </article>
+
+          <article class="book-card">
+            <img class="book-cover" src="assets/book-3.png" alt="Golden Silence" loading="lazy">
+            <h3>Golden Silence</h3>
+            <p class="book-price"><s>$23.00</s> <strong>$12.00</strong></p>
+            <button class="button button--cart" type="button">ADD TO CART</button>
+          </article>
+
+          <article class="book-card">
+            <img class="book-cover" src="assets/book-4.png" alt="House of Ferns" loading="lazy">
+            <h3>House of Ferns</h3>
+            <p class="book-price"><s>$25.00</s> <strong>$19.00</strong></p>
+            <button class="button button--cart" type="button">ADD TO CART</button>
+          </article>
+
+          <article class="book-card">
+            <img class="book-cover" src="assets/book-5.png" alt="Soft Horizon" loading="lazy">
+            <h3>Soft Horizon</h3>
+            <p class="book-price"><s>$25.00</s> <strong>$20.00</strong></p>
+            <button class="button button--cart" type="button">ADD TO CART</button>
+          </article>
+
+          <article class="book-card">
+            <img class="book-cover" src="assets/book-6.png" alt="Morning Glass" loading="lazy">
+            <h3>Morning Glass</h3>
+            <p class="book-price"><s>$10.00</s> <strong>$7.00</strong></p>
+            <button class="button button--cart" type="button">ADD TO CART</button>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="featured-section page-width" id="featured">
+      <section class="featured-book" id="about">
+        <div class="featured-image">
+          <img src="assets/book-7.png" alt="Simple Grace and a collection of botanical books" loading="lazy">
+        </div>
+        <div class="featured-copy">
+          <h2>Featured Books for Thoughtful Living</h2>
+          <p class="featured-author">By Maya Ellison</p>
+          <p class="featured-description">Discover a carefully selected collection of inspiring books about personal growth, creativity, nature, and the quiet moments that shape everyday life. Each title combines thoughtful writing with elegant botanical design, making these books meaningful reads and beautiful additions to any home library.</p>
+          <h3 class="featured-title">The Quiet Season</h3>
+        </div>
+      </section>
+
+      <section class="featured-book featured-book--reverse">
+        <div class="featured-image">
+          <img src="assets/book-8.png" alt="A set of botanical books including Simple Moments and Wild Heart" loading="lazy">
+        </div>
+        <div class="featured-copy">
+          <h2>Hold Still</h2>
+          <p class="featured-author">By Jonah Reeves</p>
+          <p class="featured-description">Through short essays and personal observations, Hold Still invites readers to pause, breathe, and become more present. This thoughtful collection is ideal for anyone looking for calm, clarity, and a more intentional approach to daily life.</p>
+          <p class="book-detail"><strong>Genre:</strong> Essays &amp; Reflections</p>
+          <p class="book-detail"><strong>Price:</strong> $26.00</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="page-width footer-inner">
+      <a class="brand brand--footer" href="#home">
+        <img src="assets/logo.png" alt="Book Store">
+      </a>
+      <div class="footer-grid">
+        <section>
+          <h2>Address</h2>
+          <p>Leaf &amp; Letter Books<br>148 Willow Street<br>Portland, OR 97205</p>
+        </section>
+        <section>
+          <h2>Opening Hours</h2>
+          <p>Monday–Friday: 9:00 AM–7:00 PM<br>Saturday: 10:00 AM–6:00 PM<br>Sunday: 11:00 AM–5:00 PM</p>
+        </section>
+        <section>
+          <h2>Contact</h2>
+          <p>Phone: +1 503 555 0148<br>Email: hello@leafandletterbooks.com</p>
+        </section>
+        <section>
+          <h2>Send Us a Message</h2>
+          <p>Looking for a particular title, planning a book-club order, or interested in an upcoming event?</p>
+        </section>
+      </div>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
 </html>

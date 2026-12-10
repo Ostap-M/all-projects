@@ -1,11 +1,4 @@
-:root {
-  color-scheme: light;
-  --navy: #27334b;
-  --page-blue: #cbd6e9;
-  --accent: #ff452d;
-}
-
-* {
+.intro {
   box-sizing: border-box;
 }
 
@@ -16,25 +9,14 @@ body {
 }
 
 body {
-  background: var(--page-blue);
+  background: linear-gradient(#27334b 402px, #cbd6e9 402px);
   color: #fff;
   font-family: "Oswald", "Arial Narrow", Impact, sans-serif;
 }
 
 .page {
-  position: relative;
-  isolation: isolate;
   min-height: 100vh;
   padding-bottom: 28px;
-}
-
-.page::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: 402px;
-  background: var(--navy);
-  content: "";
 }
 
 .intro {
@@ -60,7 +42,7 @@ body {
 }
 
 .phone-number {
-  color: var(--accent);
+  color: #ff452d;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -69,7 +51,8 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  width: min(772px, calc(100% - 32px));
+  width: 95%;
+  max-width: 772px;
   margin: 0 auto;
 }
 
@@ -93,17 +76,11 @@ body {
   position: relative;
   overflow: hidden;
   min-width: 0;
-  background: #546477;
-}
-
-.destination::after {
-  position: absolute;
-  inset: 0;
-  background: rgb(11 20 33 / 25%);
-  content: "";
+  background: #0b1421;
 }
 
 .destination img {
+  opacity: 0.75;
   display: block;
   width: 100%;
   height: 100%;
@@ -113,7 +90,9 @@ body {
 .destination h2 {
   position: absolute;
   z-index: 1;
-  inset: 50% 8px auto;
+  top: 50%;
+  right: 8px;
+  left: 8px;
   margin: 0;
   transform: translateY(-50%);
   color: #fff;
@@ -149,55 +128,4 @@ body {
 
 .credit a {
   color: inherit;
-  text-underline-offset: 2px;
-}
-
-@media (max-width: 620px) {
-  .page::before {
-    height: 310px;
-  }
-
-  .intro {
-    height: 182px;
-    padding-top: 34px;
-  }
-
-  .intro h1 {
-    font-size: clamp(32px, 8vw, 42px);
-    line-height: 1.15;
-  }
-
-  .phone-icon {
-    width: 21px;
-    height: 21px;
-    margin-left: 4px;
-  }
-
-  .gallery {
-    grid-template-columns: 1fr;
-    max-width: 420px;
-    gap: 12px;
-  }
-
-  .gallery-left {
-    grid-template-rows: min(82vw, 333px) 158px;
-  }
-
-  .gallery-right {
-    grid-template-rows: 158px min(82vw, 332px);
-  }
-
-  .destination h2 {
-    font-size: 26px;
-  }
-}
-
-@media (max-width: 380px) {
-  .intro h1 {
-    font-size: 30px;
-  }
-
-  .gallery {
-    width: calc(100% - 20px);
-  }
 }

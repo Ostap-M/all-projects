@@ -1,139 +1,208 @@
-"use strict";
+function connectForm(task, calculate) {
+  const form = document.getElementById(task);
+  const result = form.querySelector(".result");
 
-const forms = document.querySelectorAll("form[data-calculator]");
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    calculate(form.elements, result);
+  });
+}
 
-function positiveNumber(form, fieldName, label) {
-  const raw = form.elements[fieldName].value.trim();
-  const value = Number(raw);
-  if (raw === "" || !Number.isFinite(value) || value <= 0) {
-    throw new Error(`Введи додатне число для поля «${label}».`);
-  }
-  return value;
+function showResult(result, message) {
+  result.textContent = message;
+  result.className = "result success";
+}
+
+function showError(result, message) {
+  result.textContent = message;
+  result.className = "result error";
+}
+
+function showArea(result, area) {
+  const formattedArea = area.toLocaleString("uk-UA", { maximumFractionDigits: 8 });
+  showResult(result, "Площа трикутника: " + formattedArea + " кв. од.");
 }
 
 function isTriangle(a, b, c) {
-  return a + b > c && a + c > b && b + c > a;
+  return a > 0 && b > 0 && c > 0 && a + b > c && a + c > b && b + c > a;
 }
 
-function formatNumber(value) {
-  return new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 8 }).format(value);
-}
+function calculateHeron(fields, result) {
+  const a = fields.a.valueAsNumber;
+  const b = fields.b.valueAsNumber;
+  const c = fields.c.valueAsNumber;
 
-function integerInput(form, fieldName, label, { allowNegative = false } = {}) {
-  const raw = form.elements[fieldName].value.trim();
-  const pattern = allowNegative ? /^-?\d+$/ : /^\d+$/;
-  if (!pattern.test(raw)) {
-    throw new Error(`Введи ціле число для поля «${label}».`);
-  }
-  return BigInt(raw);
-}
-
-function integerSquareRoot(value) {
-  if (value < 0n) return null;
-  if (value < 2n) return value;
-  let estimate = value;
-  let next = (estimate + 1n) / 2n;
-  while (next < estimate) {
-    estimate = next;
-    next = (estimate + value / estimate) / 2n;
-  }
-  return estimate;
-}
-
-function isPerfectSquare(value) {
-  if (value < 0n) return false;
-  const root = integerSquareRoot(value);
-  return root * root === value;
-}
-
-function calculate(form) {
-  const type = form.dataset.calculator;
-  if (type === "heron") {
-    const a = positiveNumber(form, "a", "сторона a");
-    const b = positiveNumber(form, "b", "сторона b");
-    const c = positiveNumber(form, "c", "сторона c");
-    if (!isTriangle(a, b, c)) throw new Error("Такі довжини не утворюють трикутник.");
-    const p = (a + b + c) / 2;
-    return `Площа трикутника: ${formatNumber(Math.sqrt(p * (p - a) * (p - b) * (p - c)))} кв. од.`;
+  if (!isTriangle(a, b, c)) {
+    showError(result, "Введи три додатні сторони, які утворюють трикутник.");
+    return;
   }
 
-  if (type === "sides-angle") {
-    const a = positiveNumber(form, "a", "сторона a");
-    const b = positiveNumber(form, "b", "сторона b");
-    const angle = Number(form.elements.angle.value.trim());
-    if (!Number.isFinite(angle) || angle <= 0 || angle >= 180) {
-      throw new Error("Кут має бути більшим за 0° і меншим за 180°.");
+  const halfPerimeter = (a + b + c) / 2;
+  const area = Math.sqrt(halfPerimeter * (halfPerimeter - a) * (halfPerimeter - b) * (halfPerimeter - c));
+  showArea(result, area);
+}
+
+function calculateWithAngle(fields, result) {
+  const a = fields.a.valueAsNumber;
+  const b = fields.b.valueAsNumber;
+  const angle = fields.angle.valueAsNumber;
+
+  if (!(a > 0 && b > 0 && angle > 0 && angle < 180)) {
+    showError(result, "Сторони мають бути додатні, а кут — між 0° і 180°.");
+    return;
+  }
+
+  const radians = angle * Math.PI / 180;
+  showArea(result, a * b * Math.sin(radians) / 2);
+}
+
+function calculateWithHeight(fields, result) {
+  const base = fields.base.valueAsNumber;
+  const height = fields.height.valueAsNumber;
+
+  if (!(base > 0 && height > 0)) {
+    showError(result, "Введи додатні значення основи й висоти.");
+    return;
+  }
+
+  showArea(result, base * height / 2);
+}
+
+function calculateWithRadius(fields, result) {
+  const a = fields.a.valueAsNumber;
+  const b = fields.b.valueAsNumber;
+  const c = fields.c.valueAsNumber;
+  const radius = fields.radius.valueAsNumber;
+
+  if (!isTriangle(a, b, c) || !(radius > 0)) {
+    showError(result, "Введи сторони трикутника й додатний радіус.");
+    return;
+  }
+
+  showArea(result, a * b * c / (4 * radius));
+}
+
+function hasOnlyDigits(text) {
+  if (text === "") {
+    return false;
+  }
+
+  for (const character of text) {
+    if (character < "0" || character > "9") {
+      return false;
     }
-    const area = (a * b * Math.sin((angle * Math.PI) / 180)) / 2;
-    return `Площа трикутника: ${formatNumber(area)} кв. од.`;
   }
 
-  if (type === "base-height") {
-    const base = positiveNumber(form, "base", "основа");
-    const height = positiveNumber(form, "height", "висота");
-    return `Площа трикутника: ${formatNumber((base * height) / 2)} кв. од.`;
-  }
-
-  if (type === "circumradius") {
-    const a = positiveNumber(form, "a", "сторона a");
-    const b = positiveNumber(form, "b", "сторона b");
-    const c = positiveNumber(form, "c", "сторона c");
-    const radius = positiveNumber(form, "radius", "радіус описаного кола");
-    if (!isTriangle(a, b, c)) throw new Error("Такі довжини не утворюють трикутник.");
-    return `Площа трикутника: ${formatNumber((a * b * c) / (4 * radius))} кв. од.`;
-  }
-
-  if (type === "palindrome") {
-    const number = integerInput(form, "number", "число", { allowNegative: true });
-    const normalized = number.toString();
-    const palindrome = !normalized.startsWith("-") && normalized === [...normalized].reverse().join("");
-    return palindrome ? "Це число є паліндромом." : "Це число не є паліндромом.";
-  }
-
-  if (type === "anagram") {
-    const first = form.elements.first.value.trim().toLocaleLowerCase("uk-UA").replace(/\s+/gu, "").normalize("NFC");
-    const second = form.elements.second.value.trim().toLocaleLowerCase("uk-UA").replace(/\s+/gu, "").normalize("NFC");
-    if (!first || !second) throw new Error("Введи обидва слова.");
-    const sortLetters = (word) => [...word].sort().join("");
-    return sortLetters(first) === sortLetters(second) ? "Анаграма." : "Не анаграма.";
-  }
-
-  if (type === "fibonacci-index") {
-    const raw = form.elements.index.value.trim();
-    const index = Number(raw);
-    if (!Number.isInteger(index) || index < 1 || index > 10000) {
-      throw new Error("Введи цілий порядковий номер від 1 до 10000.");
-    }
-    let previous = 1n;
-    let current = 1n;
-    if (index === 1 || index === 2) return `Число Фібоначчі №${index}: 1.`;
-    for (let position = 3; position <= index; position += 1) {
-      [previous, current] = [current, previous + current];
-    }
-    return `Число Фібоначчі №${index}: ${current.toString()}.`;
-  }
-
-  if (type === "fibonacci-member") {
-    const number = integerInput(form, "number", "число");
-    const fiveTimesSquare = 5n * number * number;
-    const belongs = number > 0n && (isPerfectSquare(fiveTimesSquare + 4n) || isPerfectSquare(fiveTimesSquare - 4n));
-    return belongs ? `${number.toString()} належить послідовності Фібоначчі.` : `${number.toString()} не належить послідовності Фібоначчі.`;
-  }
-
-  throw new Error("Не вдалося визначити тип калькулятора.");
+  return true;
 }
 
-for (const form of forms) {
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const output = form.querySelector(".result");
-    output.classList.remove("success", "error");
-    try {
-      output.textContent = calculate(form);
-      output.classList.add("success");
-    } catch (error) {
-      output.textContent = error instanceof Error ? error.message : "Сталася помилка.";
-      output.classList.add("error");
-    }
-  });
+function checkPalindrome(fields, result) {
+  let number = fields.number.value.trim();
+  const negative = number[0] === "-";
+  if (negative) {
+    number = number.slice(1);
+  }
+
+  if (!hasOnlyDigits(number)) {
+    showError(result, "Введи ціле число.");
+    return;
+  }
+
+  while (number.length > 1 && number[0] === "0") {
+    number = number.slice(1);
+  }
+
+  const reversed = number.split("").reverse().join("");
+
+  if (number === "0" || (!negative && number === reversed)) {
+    showResult(result, "Це число є паліндромом.");
+  } else {
+    showResult(result, "Це число не є паліндромом.");
+  }
 }
+
+function sortedLetters(text) {
+  const letters = [];
+  for (const letter of text.toLowerCase()) {
+    if (letter.trim() !== "") {
+      letters.push(letter);
+    }
+  }
+  return letters.sort().join("");
+}
+
+function checkAnagram(fields, result) {
+  const first = sortedLetters(fields.first.value);
+  const second = sortedLetters(fields.second.value);
+
+  if (first === "" || second === "") {
+    showError(result, "Введи обидва слова.");
+    return;
+  }
+
+  if (first === second) {
+    showResult(result, "Анаграма.");
+  } else {
+    showResult(result, "Не анаграма.");
+  }
+}
+
+function findFibonacci(fields, result) {
+  const index = fields.index.valueAsNumber;
+
+  if (!Number.isInteger(index) || index < 1 || index > 78) {
+    showError(result, "Введи цілий порядковий номер від 1 до 78.");
+    return;
+  }
+
+  let previous = 0;
+  let current = 1;
+
+  for (let position = 1; position < index; position++) {
+    const next = previous + current;
+    previous = current;
+    current = next;
+  }
+
+  showResult(result, "Число Фібоначчі №" + index + ": " + current + ".");
+}
+
+function checkFibonacci(fields, result) {
+  const text = fields.number.value.trim();
+
+  if (!hasOnlyDigits(text)) {
+    showError(result, "Введи ціле невід’ємне число.");
+    return;
+  }
+
+  const number = Number(text);
+  if (!Number.isSafeInteger(number)) {
+    showError(result, "Це число завелике для точної перевірки.");
+    return;
+  }
+
+  let previous = 0;
+  let current = 1;
+
+  while (current < number) {
+    const next = previous + current;
+    previous = current;
+    current = next;
+  }
+
+  if (current === number) {
+    showResult(result, number + " належить послідовності Фібоначчі.");
+  } else {
+    showResult(result, number + " не належить послідовності Фібоначчі.");
+  }
+}
+
+connectForm("heron", calculateHeron);
+connectForm("sides-angle", calculateWithAngle);
+connectForm("base-height-3", calculateWithHeight);
+connectForm("base-height-4", calculateWithHeight);
+connectForm("circumradius", calculateWithRadius);
+connectForm("palindrome", checkPalindrome);
+connectForm("anagram", checkAnagram);
+connectForm("fibonacci-index", findFibonacci);
+connectForm("fibonacci-member", checkFibonacci);

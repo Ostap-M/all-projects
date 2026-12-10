@@ -1,16 +1,37 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uk">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#10191c" />
-    <title>Таймери — Focus Time</title>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="./app.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Таймери — Focus Time</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="brand">Focus <strong>Time</strong></p>
+  </header>
+
+  <main class="container">
+    <h1>Таймери</h1>
+
+    <form id="timer-form">
+      <label for="timer-name">Назва таймера</label>
+      <input id="timer-name" type="text" placeholder="Наприклад, Читання" required>
+
+      <label for="timer-seconds">Тривалість у секундах</label>
+      <input id="timer-seconds" type="number" min="1" step="1" required>
+
+      <button type="submit">Додати таймер</button>
+      <p id="form-error" role="alert"></p>
+    </form>
+
+    <section aria-labelledby="timer-heading">
+      <h2 id="timer-heading">Твої таймери</h2>
+      <p id="empty-message">Тут з’являться додані таймери.</p>
+      <div id="timer-list"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
 </html>
